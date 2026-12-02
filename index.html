@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DiamondStore · Demo completa</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{--bg:#f2f6fb;--surf:#fff;--ink:#0e1a2b;--mute:#5b6b80;--line:#d5deea;--acc:#0aa6d6;--accsoft:#dff5fc;--cta:#e8384f;--ctaink:#fff;--ok:#14935a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#09111d;--surf:#111e30;--ink:#eaf2fb;--mute:#93a4ba;--line:#223450;--acc:#3ddcff;--accsoft:#0f2c3d;--cta:#ff5a70;--ok:#3fd18f}}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(28px,8vw,40px);line-height:1.05;margin:8px 0 10px;font-weight:800;letter-spacing:-.02em}
+p.lead{color:var(--mute);margin:0 0 22px;max-width:46ch}
+.step{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.step h2{font-size:18px;margin:0 0 12px;font-weight:700}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pack{font:inherit;color:var(--ink);text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.pack b{font-size:20px;font-weight:800}
+.pack span{color:var(--mute);font-size:14px}
+.pack[aria-pressed="true"]{border-color:var(--acc);background:var(--accsoft);box-shadow:0 0 0 1px var(--acc)}
+.pack em{font-style:normal;font-size:12px;color:var(--ok);font-weight:700}
+.pay ol{margin:0;padding-left:20px;color:var(--mute)}
+.pay li{margin-bottom:6px}
+.pay strong{color:var(--ink)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--mute);margin-bottom:12px}
+.sum b{font-size:24px;color:var(--ink);font-weight:800}
+.go{width:100%;font:inherit;font-weight:800;font-size:17px;border:0;border-radius:12px;padding:15px;background:var(--cta);color:var(--ctaink);cursor:pointer}
+.go[disabled]{opacity:.45;cursor:not-allowed}
+.err{color:var(--cta);font-size:14px;min-height:20px;margin:8px 0 0}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.table{overflow-x:auto}
+.status{text-align:center}
+.status .big{font-size:40px;margin:0}
+.status h2{margin:6px 0}
+.status p{color:var(--mute);margin:6px 0 0}
+
+#adminView{font:15px/1.4 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:20px 16px 48px}
+#adminView input,#adminView button{font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid #d5deea}
+#adminView button{cursor:pointer;font-weight:700}
+#adminView .ok{background:#14935a;color:#fff;border:0}
+#adminView .no{background:#e8384f;color:#fff;border:0}
+#adminView .card{background:#fff;border:1px solid #d5deea;border-radius:14px;padding:14px;margin:10px 0}
+#adminView .row{display:flex;gap:8px;margin-top:10px}
+#adminView .row button{flex:1}
+#adminView .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eee}
+#adminView .pendiente{background:#fff3c4}
+#adminView .entregado{background:#d3f5e3}
+#adminView .error,#adminView .rechazado{background:#fcd9de}
+#adminView small{color:#5b6b80}
+#adminView input,#adminView button{font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid #d5deea}
+#adminView h1{font-size:26px;margin:0 0 10px}
+.demo{position:sticky;top:0;z-index:5;background:#0e1a2b;color:#fff;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px));font-size:13px}
+.demo .tabs{display:flex;gap:8px;margin-top:8px}
+.demo button{flex:1;font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px;background:#223450;color:#fff;cursor:pointer}
+.demo button[aria-pressed="true"]{background:#0aa6d6}
+</style></head><body>
+<div class="demo">
+  <b>Modo demo:</b> todo es simulado en tu navegador, no se envía nada ni se recarga nada real. Haz un pedido en <b>Cliente</b>, luego apruébalo en <b>Admin</b> (clave: <b>demo</b>).
+  <div class="tabs"><button id="tabC" aria-pressed="true">Cliente</button><button id="tabA" aria-pressed="false">Admin</button></div>
+</div>
+<div id="clientView"><main>
+  <p style="margin:0;font-weight:800;font-size:18px;color:var(--acc)">💎 DiamondStoreOficial</p>
+  <h1>Recarga diamantes y paga con saldo móvil</h1>
+  <p class="lead">Elige el paquete, escribe tu ID de jugador y transfiere el saldo. Tu recarga se entrega sola en cuanto se confirma el pago.</p>
+
+  <div id="form">
+    <section class="step" aria-labelledby="s1">
+      <h2 id="s1">1. Tu ID de jugador</h2>
+      <label for="pid">ID del jugador (solo números)</label>
+      <input id="pid" inputmode="numeric" autocomplete="off" placeholder="Ejemplo: 123456789">
+      <label for="pname" style="margin-top:12px">Tu nombre en el juego (opcional)</label>
+      <input id="pname" autocomplete="off" placeholder="Para verificar la recarga">
+    </section>
+
+    <section class="step" aria-labelledby="s2">
+      <h2 id="s2">2. Elige tu paquete</h2>
+      <div class="grid" id="packs"></div>
+    </section>
+
+    <section class="step pay" aria-labelledby="s3">
+      <h2 id="s3">3. Paga con saldo móvil</h2>
+      <ol>
+        <li>Transfiere <strong id="amt">el total</strong> de saldo al número <strong id="paynum"></strong>.</li>
+        <li>Copia el código de la transferencia que te llega por SMS.</li>
+        <li>Pégalo aquí abajo y pulsa el botón.</li>
+      </ol>
+      <label for="pref" style="margin-top:14px">Código de la transferencia</label>
+      <input id="pref" autocomplete="off" placeholder="Código del SMS de confirmación">
+    </section>
+
+    <div class="step">
+      <div class="sum"><span id="sumtxt">Selecciona un paquete</span><b id="sumprice">—</b></div>
+      <button class="go" id="send" disabled>Enviar pedido</button>
+      <p class="err" id="err" role="alert"></p>
+      <p class="note">Revisa que el ID sea correcto: una recarga a un ID equivocado no se puede revertir.</p>
+    </div>
+  </div>
+
+  <div class="step status" id="status" hidden aria-live="polite">
+    <p class="big" id="sicon">⏳</p>
+    <h2 id="stitle">Verificando tu pago…</h2>
+    <p id="stext"></p>
+    <button class="go" id="again" style="margin-top:16px" hidden>Hacer otra recarga</button>
+  </div>
+</main></div>
+<div id="adminView" hidden>
+<h1>Pedidos</h1>
+<div id="login"><input id="tok" type="password" placeholder="Clave de administrador" value="demo"> <button id="in">Entrar</button></div>
+<div id="list"></div>
+</div>
+<script>
+
+(function(){
+  var PACKS = [
+    {key:"d110",label:"110 diamantes",p:290},{key:"d341",label:"341 diamantes",p:810,tag:"Popular"},
+    {key:"d572",label:"572 diamantes",p:1420},{key:"d1166",label:"1.166 diamantes",p:2700},
+    {key:"d2398",label:"2.398 diamantes",p:5050,tag:"Mejor valor"},{key:"d6160",label:"6.160 diamantes",p:12100},
+    {key:"wk",label:"Membresía semanal",p:660,membership:true},{key:"mo",label:"Membresía mensual",p:2900,membership:true}];
+  var orders = [], realFetch = window.fetch;
+  function json(status, data){ return Promise.resolve(new Response(JSON.stringify(data), {status:status, headers:{"Content-Type":"application/json"}})); }
+  window.fetch = function(url, opt){
+    opt = opt || {}; var m = (opt.method || "GET").toUpperCase(), u = String(url), h = opt.headers || {};
+    if(u.indexOf("/api/") !== 0 && u.indexOf("/admin/api/") !== 0) return realFetch.apply(this, arguments);
+    return new Promise(function(res){ setTimeout(function(){ res(route()); }, 250); });
+    function route(){
+      if(u === "/api/config") return json(200, {payNumber:"+53 5177 0944", currency:"de saldo", packs:PACKS});
+      if(u === "/api/pedido" && m === "POST"){
+        var b = JSON.parse(opt.body), pk = PACKS.filter(function(x){ return x.key === b.pack; })[0];
+        if(!/^\d{6,14}$/.test(b.id)) return json(400,{error:"ID de jugador inválido."});
+        if(!pk) return json(400,{error:"Paquete inválido."});
+        if(!b.ref || b.ref.length < 4) return json(400,{error:"Escribe el código de la transferencia."});
+        if(orders.some(function(o){ return o.ref.toLowerCase() === b.ref.toLowerCase() && o.estado !== "rechazado"; })) return json(409,{error:"Ese código de transferencia ya fue usado."});
+        var o = {oid:Math.random().toString(16).slice(2,12), playerId:b.id, name:b.name||"", pack:pk.key, label:pk.label, monto:pk.p, ref:b.ref, estado:"pendiente", creado:new Date().toISOString()};
+        orders.push(o); return json(200,{oid:o.oid});
+      }
+      var g = u.match(/^\/api\/pedido\/(\w+)$/);
+      if(g){ var f = orders.filter(function(x){ return x.oid === g[1]; })[0]; return f ? json(200,{estado:f.estado,label:f.label}) : json(404,{error:"No encontrado"}); }
+      if(u.indexOf("/admin/api/") === 0){
+        if(h["x-admin-token"] !== "demo") return json(401,{error:"No autorizado (en la demo la clave es: demo)"});
+        if(u === "/admin/api/pedidos") return json(200, orders.slice().reverse());
+        var a = u.match(/^\/admin\/api\/pedidos\/(\w+)\/(aprobar|rechazar)$/);
+        if(a){
+          var p = orders.filter(function(x){ return x.oid === a[1]; })[0];
+          if(!p) return json(404,{error:"No encontrado"});
+          if(a[2] === "rechazar"){ p.estado = "rechazado"; return json(200,{estado:p.estado}); }
+          p.estado = "procesando";
+          setTimeout(function(){ p.estado = "entregado"; p.detalle = '{"simulado":true}'; }, 2500);
+          return json(200,{estado:p.estado});
+        }
+      }
+      return json(404,{error:"Ruta no encontrada"});
+    }
+  };
+})();
+
+(function(){
+var sel = null, CFG = null, timer = null;
+var $ = function(i){ return document.getElementById(i); };
+
+fetch("/api/config").then(function(r){ return r.json(); }).then(function(c){
+  CFG = c; $("paynum").textContent = c.payNumber;
+  c.packs.forEach(function(k){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "pack"; b.setAttribute("aria-pressed","false");
+    var h = document.createElement("b"); h.textContent = (k.membership ? "⭐ " : "💎 ") + k.label.replace(" diamantes","");
+    var s = document.createElement("span"); s.textContent = k.p.toLocaleString("es") + " " + c.currency;
+    b.appendChild(h); b.appendChild(s);
+    if(k.tag){ var e = document.createElement("em"); e.textContent = k.tag; b.appendChild(e); }
+    b.onclick = function(){
+      sel = k;
+      document.querySelectorAll(".pack").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true");
+      var t = k.p.toLocaleString("es") + " " + c.currency;
+      $("sumtxt").textContent = k.label; $("sumprice").textContent = t; $("amt").textContent = t;
+      $("send").disabled = false; $("err").textContent = "";
+    };
+    $("packs").appendChild(b);
+  });
+}).catch(function(){ $("err").textContent = "No se pudo cargar la tienda. Recarga la página."; });
+
+function show(icon, title, text, done){
+  $("sicon").textContent = icon; $("stitle").textContent = title; $("stext").textContent = text;
+  $("again").hidden = !done;
+}
+
+function poll(oid){
+  fetch("/api/pedido/" + oid).then(function(r){ return r.json(); }).then(function(o){
+    if(o.estado === "entregado"){ show("✅","¡Recarga entregada!", o.label + " ya está en tu cuenta. Abre el juego para verlo.", true); return; }
+    if(o.estado === "rechazado"){ show("❌","Pago no confirmado","No pudimos verificar tu transferencia. Revisa el código e inténtalo de nuevo.", true); return; }
+    if(o.estado === "error"){ show("⚠️","Hubo un problema","Tu pago está registrado y lo estamos resolviendo. Guarda este número de pedido: " + oid, false); }
+    else if(o.estado === "procesando"){ show("💎","Entregando tus diamantes…","Esto toma solo unos segundos.", false); }
+    timer = setTimeout(function(){ poll(oid); }, 5000);
+  }).catch(function(){ timer = setTimeout(function(){ poll(oid); }, 8000); });
+}
+
+$("send").onclick = function(){
+  var id = $("pid").value.replace(/\s/g,""), ref = $("pref").value.trim(), err = $("err");
+  if(!/^\d{6,14}$/.test(id)){ err.textContent = "Escribe un ID válido, solo números (6 a 14 dígitos)."; $("pid").focus(); return; }
+  if(!sel){ err.textContent = "Elige un paquete."; return; }
+  if(ref.length < 4){ err.textContent = "Escribe el código de la transferencia."; $("pref").focus(); return; }
+  $("send").disabled = true; err.textContent = "";
+  fetch("/api/pedido", { method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ id:id, name:$("pname").value.trim(), pack:sel.key, ref:ref }) })
+  .then(function(r){ return r.json().then(function(d){ return { ok:r.ok, d:d }; }); })
+  .then(function(x){
+    if(!x.ok){ err.textContent = x.d.error || "Error al enviar el pedido."; $("send").disabled = false; return; }
+    $("form").hidden = true; $("status").hidden = false;
+    show("⏳","Verificando tu pago…","Pedido " + x.d.oid + ". No cierres esta página: se actualiza sola.", false);
+    poll(x.d.oid);
+  }).catch(function(){ err.textContent = "Sin conexión. Inténtalo otra vez."; $("send").disabled = false; });
+};
+$("again").onclick = function(){ clearTimeout(timer); location.reload(); };
+})();
+(function(){
+var T = "", $ = function(i){ return document.getElementById(i); };
+function api(path, method){
+  return fetch(path, { method: method || "GET", headers: { "x-admin-token": T } }).then(function(r){
+    return r.json().then(function(d){ if(!r.ok) throw new Error(d.error || "Error"); return d; });
+  });
+}
+function load(){
+  api("/admin/api/pedidos").then(function(os){
+    $("login").hidden = true;
+    var box = $("list"); box.textContent = "";
+    if(!os.length){ box.textContent = "Sin pedidos todavía."; }
+    os.forEach(function(o){
+      var c = document.createElement("div"); c.className = "card";
+      var t = document.createElement("div");
+      var tag = document.createElement("span"); tag.className = "tag " + o.estado; tag.textContent = o.estado;
+      var b = document.createElement("b"); b.textContent = " " + o.label + " · " + o.monto + " de saldo";
+      t.appendChild(tag); t.appendChild(b); c.appendChild(t);
+      var d = document.createElement("div");
+      d.textContent = "ID jugador: " + o.playerId + (o.name ? " (" + o.name + ")" : "") + " · Código: " + o.ref;
+      c.appendChild(d);
+      var s = document.createElement("small"); s.textContent = o.oid + " · " + new Date(o.creado).toLocaleString(); c.appendChild(s);
+      if(o.detalle){ var e = document.createElement("div"); e.innerHTML = ""; var sm = document.createElement("small"); sm.textContent = o.detalle; c.appendChild(sm); }
+      if(o.estado === "pendiente" || o.estado === "error"){
+        var r = document.createElement("div"); r.className = "row";
+        var a = document.createElement("button"); a.className = "ok"; a.textContent = "Aprobar y recargar";
+        a.onclick = function(){
+          if(!confirm("¿Confirmas que recibiste " + o.monto + " de saldo con el código " + o.ref + "?")) return;
+          a.disabled = true; api("/admin/api/pedidos/" + o.oid + "/aprobar", "POST").then(load).catch(function(x){ alert(x.message); load(); });
+        };
+        r.appendChild(a);
+        if(o.estado === "pendiente"){
+          var n = document.createElement("button"); n.className = "no"; n.textContent = "Rechazar";
+          n.onclick = function(){ api("/admin/api/pedidos/" + o.oid + "/rechazar", "POST").then(load); };
+          r.appendChild(n);
+        }
+        c.appendChild(r);
+      }
+      box.appendChild(c);
+    });
+  }).catch(function(x){ alert(x.message); });
+}
+$("in").onclick = function(){ T = $("tok").value; load(); };
+setInterval(function(){ if(T) load(); }, 15000);
+})();
+(function(){
+  var c = document.getElementById("clientView"), a = document.getElementById("adminView");
+  var tc = document.getElementById("tabC"), ta = document.getElementById("tabA");
+  function tab(admin){ c.hidden = admin; a.hidden = !admin; tc.setAttribute("aria-pressed", !admin); ta.setAttribute("aria-pressed", admin); scrollTo(0,0); }
+  tc.onclick = function(){ tab(false); }; ta.onclick = function(){ tab(true); };
+})();
+</script></body></html>
